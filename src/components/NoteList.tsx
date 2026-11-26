@@ -1,8 +1,8 @@
 import { ArrowUpDown, ChevronLeft, PenSquare, Pin, Trash2 } from 'lucide-react'
-import { useEffect, useRef, type MouseEvent } from 'react'
+import { useEffect, useRef, useState, type DragEvent, type MouseEvent } from 'react'
 import { emptyTrash, setFolderSort } from '../actions'
-import type { Note, SortMode } from '../db'
-import { startNotesDrag } from '../lib/dnd'
+import { SORT_LABELS, type Note, type SortMode } from '../db'
+import { dragKind, readDrop, startNotesDrag } from '../lib/dnd'
 import { formatListDate, preview } from '../lib/text'
 import { folderPathNames, useStore, viewLabel } from '../store'
 import { useNoteCommands } from '../useNoteCommands'
@@ -57,12 +57,32 @@ export function NoteList() {
 
   const sortMenu = () => {
     if (!folder) return
-    const labels: Record<SortMode, string> = { edited: 'Date edited', created: 'Date created', title: 'Title' }
-    return (Object.keys(labels) as SortMode[]).map((mode) => ({
-      label: labels[mode],
+    return (Object.keys(SORT_LABELS) as SortMode[]).map((mode) => ({
+      label: SORT_LABELS[mode],
       checked: folder.sort === mode,
       onSelect: () => setFolderSort(folder.id, mode),
     }))
+  }
+
+  const [dropAt, setDropAt] = useState<{ id: string; after: boolean } | null>(null)
+
+  const onRowDragOver = (e: DragEvent<HTMLDivElement>, note: Note) => {
+    if (!commands.canReorder || dragKind(e) !== 'notes') return
+    e.preventDefault()
+    e.dataTransfer.dropEffect = 'move'
+    const rect = e.currentTarget.getBoundingClientRect()
+    const after = e.clientY > rect.top + rect.height / 2
+    if (dropAt?.id !== note.id || dropAt.after !== after) setDropAt({ id: note.id, after })
+  }
+
+  const onRowDrop = (e: DragEvent, note: Note) => {
+    const target = dropAt
+    setDropAt(null)
+    const data = readDrop(e)
+    if (!target || !data || !('notes' in data) || data.notes.includes(note.id)) return
+    e.preventDefault()
+    const rest = visibleNotes.filter((n) => !data.notes.includes(n.id))
+    commands.placeAt(data.notes, rest.findIndex((n) => n.id === note.id) + (target.after ? 1 : 0))
   }
 
   return (
@@ -117,12 +137,20 @@ export function NoteList() {
             data-id={note.id}
             role="option"
             aria-selected={selection.includes(note.id)}
-            className={'note-row' + (selection.includes(note.id) ? ' selected' : '')}
+            className={
+              'note-row' +
+              (selection.includes(note.id) ? ' selected' : '') +
+              (dropAt?.id === note.id ? (dropAt.after ? ' drop-after' : ' drop-before') : '')
+            }
             draggable
             onDragStart={(e) => {
               const ids = selection.includes(note.id) ? selection : [note.id]
               startNotesDrag(e, ids)
             }}
+            onDragOver={(e) => onRowDragOver(e, note)}
+            onDragLeave={() => setDropAt((d) => (d?.id === note.id ? null : d))}
+            onDrop={(e) => onRowDrop(e, note)}
+            onDragEnd={() => setDropAt(null)}
             onClick={(e) => onRowClick(e, note)}
             onContextMenu={(e) => onRowMenu(e, note)}
           >

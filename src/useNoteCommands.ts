@@ -1,20 +1,37 @@
-import { ArchiveRestore, Archive, FolderInput, Pin, PinOff, RotateCcw, Trash2 } from 'lucide-react'
+import { ArchiveRestore, Archive, ArrowDown, ArrowUp, FolderInput, Pin, PinOff, RotateCcw, Trash2 } from 'lucide-react'
 import {
   archiveNotes,
   deleteNotesForever,
+  reorderNotes,
   restoreNotes,
   setPinned,
   trashNotes,
   unarchiveNotes,
 } from './actions'
 import type { MenuItem } from './components/Menu'
+import { isMac } from './lib/text'
 import { useStore } from './store'
 
 export function useNoteCommands() {
   const s = useStore()
   const notesFor = (ids: string[]) => s.notes.filter((n) => ids.includes(n.id))
+  const canReorder = s.view.kind === 'folder' && s.foldersById.get(s.view.id)?.sort === 'manual'
 
   const commands = {
+    canReorder,
+    /** Places the notes as a block at `index` of the current list (counted without them). */
+    placeAt(ids: string[], index: number) {
+      if (!canReorder) return
+      const moving = s.visibleNotes.filter((n) => ids.includes(n.id))
+      const rest = s.visibleNotes.filter((n) => !ids.includes(n.id))
+      rest.splice(Math.max(0, Math.min(rest.length, index)), 0, ...moving)
+      reorderNotes(rest.map((n) => n.id))
+    },
+    shift(ids: string[], delta: -1 | 1) {
+      const positions = s.visibleNotes.flatMap((n, i) => (ids.includes(n.id) ? [i] : []))
+      if (!positions.length) return
+      commands.placeAt(ids, delta < 0 ? positions[0] - 1 : positions[positions.length - 1] - positions.length + 2)
+    },
     togglePin(ids: string[]) {
       const notes = notesFor(ids).filter((n) => n.status === 'active')
       if (notes.length) setPinned(notes.map((n) => n.id), notes.some((n) => !n.pinned))
@@ -64,6 +81,12 @@ export function useNoteCommands() {
         ...(archived
           ? []
           : [{ label: pinned ? 'Unpin' : 'Pin', icon: pinned ? PinOff : Pin, hint: 'P', onSelect: () => commands.togglePin(ids) }]),
+        ...(canReorder && !archived
+          ? [
+              { label: 'Move up', icon: ArrowUp, hint: isMac ? '⌥↑' : 'alt ↑', onSelect: () => commands.shift(ids, -1) },
+              { label: 'Move down', icon: ArrowDown, hint: isMac ? '⌥↓' : 'alt ↓', onSelect: () => commands.shift(ids, 1) },
+            ]
+          : []),
         { label: 'Move to…', icon: FolderInput, hint: 'M', onSelect: () => commands.moveTo(ids) },
         {
           label: archived ? 'Unarchive' : 'Archive',

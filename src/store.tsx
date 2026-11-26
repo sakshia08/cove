@@ -209,6 +209,11 @@ function notesForView(view: View, notes: Note[], foldersById: Map<string, Folder
   }
   return list.sort((a, b) => {
     if (a.pinned !== b.pinned) return a.pinned ? -1 : 1
+    if (sort === 'manual' && (a.order !== undefined || b.order !== undefined)) {
+      if (a.order === undefined) return -1
+      if (b.order === undefined) return 1
+      return a.order - b.order
+    }
     if (sort === 'title') return (a.title || 'Untitled').localeCompare(b.title || 'Untitled')
     if (sort === 'created') return b.createdAt - a.createdAt
     return b.updatedAt - a.updatedAt

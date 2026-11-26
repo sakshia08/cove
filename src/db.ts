@@ -1,7 +1,14 @@
 import Dexie, { type EntityTable } from 'dexie'
 
 export type NoteStatus = 'active' | 'archived' | 'trashed'
-export type SortMode = 'edited' | 'created' | 'title'
+export type SortMode = 'edited' | 'created' | 'title' | 'manual'
+
+export const SORT_LABELS: Record<SortMode, string> = {
+  edited: 'Date edited',
+  created: 'Date created',
+  title: 'Title',
+  manual: 'Manual (drag to reorder)',
+}
 
 export interface Folder {
   id: string
@@ -21,6 +28,8 @@ export interface Note {
   /** Markdown. */
   body: string
   pinned: boolean
+  /** Position in a manually sorted folder; notes without one sit at the top. */
+  order?: number
   status: NoteStatus
   trashedAt: number | null
   createdAt: number

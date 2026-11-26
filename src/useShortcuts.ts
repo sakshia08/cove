@@ -41,9 +41,14 @@ export function useShortcuts() {
         }
         return
       }
+      const ids = s.selection
+      if (e.altKey && !mod && (e.key === 'ArrowUp' || e.key === 'ArrowDown')) {
+        e.preventDefault()
+        commands.shift(ids, e.key === 'ArrowUp' ? -1 : 1)
+        return
+      }
       if (mod || e.altKey) return
 
-      const ids = s.selection
       switch (e.key) {
         case 'n':
         case 'N':

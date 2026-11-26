@@ -2,6 +2,9 @@ export function stripMarkdown(md: string): string {
   return md
     .replace(/!\[[^\]]*\]\([^)]*\)/g, ' ')
     .replace(/\[([^\]]*)\]\([^)]*\)/g, '$1')
+    .replace(/^[ \t]*\|?([ \t]*:?-{3,}:?[ \t]*\|?)+[ \t]*$/gm, '')
+    .replace(/^[ \t]*(```.*|-{3,}|\*{3,})[ \t]*$/gm, '')
+    .replace(/[ \t]*\|[ \t]*/g, ' ')
     .replace(/^\s*[-*+]\s+\[[ xX]\]\s+/gm, '')
     .replace(/^\s*(#{1,6}|>|[-*+]|\d+\.)\s+/gm, '')
     .replace(/[*_~`]+/g, '')

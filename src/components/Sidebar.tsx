@@ -28,15 +28,13 @@ import {
   setFolderSort,
   trashNotes,
 } from '../actions'
-import type { Folder, SortMode } from '../db'
+import { SORT_LABELS, type Folder, type SortMode } from '../db'
 import { dragKind, readDrop, startFolderDrag } from '../lib/dnd'
 import { modKey } from '../lib/text'
 import { isFiled, sameView, useStore, type View } from '../store'
 import { Logo } from './Logo'
 import { useMenu, type MenuItem } from './Menu'
 import { SyncStatusButton } from './SyncStatus'
-
-const SORT_LABELS: Record<SortMode, string> = { edited: 'Date edited', created: 'Date created', title: 'Title' }
 
 export function Sidebar() {
   const s = useStore()

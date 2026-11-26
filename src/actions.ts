@@ -64,7 +64,20 @@ export async function emptyTrash() {
 }
 
 export function moveNotes(ids: string[], folderId: string | null) {
-  return db.notes.where('id').anyOf(ids).modify({ folderId, status: 'active', trashedAt: null })
+  return db.notes
+    .where('id')
+    .anyOf(ids)
+    .modify((n) => {
+      if (n.folderId !== folderId) delete n.order
+      n.folderId = folderId
+      n.status = 'active'
+      n.trashedAt = null
+    })
+}
+
+/** Saves the given notes' positions for a manually sorted folder. */
+export function reorderNotes(orderedIds: string[]) {
+  return db.notes.bulkUpdate(orderedIds.map((key, order) => ({ key, changes: { order } })))
 }
 
 export async function createFolder(name: string, parentId: string | null) {

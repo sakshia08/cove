@@ -583,6 +583,23 @@ kbd {
   width: 2px;
   background: var(--accent);
 }
+.note-row.drop-before::after,
+.note-row.drop-after::after {
+  content: '';
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  height: 2px;
+  border-radius: 1px;
+  background: var(--accent);
+  pointer-events: none;
+}
+.note-row.drop-before::after {
+  top: -1px;
+}
+.note-row.drop-after::after {
+  bottom: -1px;
+}
 
 .note-row-top,
 .note-row-bottom {

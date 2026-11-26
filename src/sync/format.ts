@@ -42,6 +42,7 @@ export function serializeNote(n: Note): string {
     `created: ${new Date(n.createdAt).toISOString()}`,
     `updated: ${new Date(n.updatedAt).toISOString()}`,
     `trashed: ${n.trashedAt ? new Date(n.trashedAt).toISOString() : ''}`,
+    ...(n.order !== undefined ? [`order: ${n.order}`] : []),
     '---',
     '',
   ]
@@ -70,12 +71,14 @@ export function parseNote(id: string, text: string): Note | null {
   }
   const status = fields.get('status') as NoteStatus
   const created = date('created') ?? Date.now()
+  const order = Number.parseFloat(fields.get('order') ?? '')
   return {
     id,
     title: String(title),
     folderId: fields.get('folder') || null,
     status: STATUSES.includes(status) ? status : 'active',
     pinned: fields.get('pinned') === 'true',
+    ...(Number.isFinite(order) ? { order } : {}),
     createdAt: created,
     updatedAt: date('updated') ?? created,
     trashedAt: date('trashed'),
@@ -96,7 +99,7 @@ export function serializeFolders(folders: Folder[] | SyncedFolder[]): string {
   return JSON.stringify(list, null, 2) + '\n'
 }
 
-const SORTS: SortMode[] = ['edited', 'created', 'title']
+const SORTS: SortMode[] = ['edited', 'created', 'title', 'manual']
 
 export function parseFolders(text: string): SyncedFolder[] {
   try {
