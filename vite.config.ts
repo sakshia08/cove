@@ -2,11 +2,7 @@ import react from '@vitejs/plugin-react'
 import { defineConfig } from 'vite'
 import { VitePWA } from 'vite-plugin-pwa'
 
-// GitHub Pages serves the app from /<repo>/, so the deploy workflow sets BASE_PATH.
-const base = process.env.BASE_PATH ?? '/'
-
 export default defineConfig({
-  base,
   server: { host: true },
   preview: { host: true },
   plugins: [
@@ -21,8 +17,8 @@ export default defineConfig({
         theme_color: '#0B0D10',
         background_color: '#0B0D10',
         display: 'standalone',
-        start_url: base,
-        scope: base,
+        start_url: '/',
+        scope: '/',
         icons: [
           { src: 'pwa-64x64.png', sizes: '64x64', type: 'image/png' },
           { src: 'pwa-192x192.png', sizes: '192x192', type: 'image/png' },

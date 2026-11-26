@@ -38,9 +38,9 @@ npm run icons      # regenerate app icons from public/icon.svg
 
 ## Install on your devices
 
-Push to a GitHub repo, then in **Settings → Pages** set the source to **GitHub Actions**. Every push to `main` deploys to `https://<you>.github.io/<repo>/`.
+Hosted on [Vercel](https://vercel.com): import this repo as a new project (it detects Vite, no settings needed). Every push to `main` redeploys.
 
 - **Windows:** open the URL in Edge or Chrome, then use **Install app** in the address bar. Pin it as the first taskbar icon and `Win+1` opens it from anywhere.
 - **iPhone:** open the URL in Safari, then **Share → Add to Home Screen**. Always use the home-screen app: iOS keeps its notes separate from Safari's.
 
-Each device keeps its own copy of your notes for now. Sync between devices through a private GitHub repo is the next phase.
+Each device keeps its own copy of your notes. To sync them, create a private GitHub repo for your notes and connect it from the sync button at the bottom of the sidebar.
