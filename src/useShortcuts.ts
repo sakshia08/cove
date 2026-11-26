@@ -35,7 +35,7 @@ export function useShortcuts() {
 
       const target = e.target as HTMLElement
       if (target.closest('input, textarea, [contenteditable="true"]')) {
-        if (e.key === 'Escape' && target.closest('.note-editor')) {
+        if (e.key === 'Escape' && !e.defaultPrevented && target.closest('.note-editor')) {
           target.blur()
           document.querySelector<HTMLElement>('.list-scroll')?.focus()
         }

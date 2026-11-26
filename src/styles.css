@@ -964,6 +964,68 @@ kbd {
   }
 }
 
+/* tables */
+
+.prose .tableWrapper {
+  overflow-x: auto;
+  margin: 0.8em 0;
+}
+.prose table {
+  border-collapse: collapse;
+  min-width: 100%;
+  font-size: 0.95em;
+}
+.prose th,
+.prose td {
+  position: relative;
+  min-width: 80px;
+  padding: 6px 10px;
+  border: 1px solid var(--line-strong);
+  text-align: left;
+  vertical-align: top;
+}
+.prose th {
+  background: var(--panel);
+  font-weight: 600;
+}
+.prose th p,
+.prose td p {
+  margin: 0;
+}
+.prose .selectedCell::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--accent-soft);
+  pointer-events: none;
+}
+
+/* slash menu */
+
+.slash-menu {
+  position: static;
+  width: 240px;
+  max-height: 300px;
+  overflow-y: auto;
+}
+.slash-menu .menu-item[data-selected='true'] {
+  background: var(--accent-soft);
+}
+.slash-menu .menu-item[data-selected='true'] .menu-icon {
+  color: var(--accent);
+}
+.slash-menu .menu-item:hover {
+  background: none;
+}
+.slash-menu .menu-item[data-selected='true']:hover {
+  background: var(--accent-soft);
+}
+.slash-empty {
+  padding: 8px 10px;
+  font-size: 12px;
+  color: var(--text-3);
+}
+
 /* ---------- menu ---------- */
 
 .menu-backdrop {

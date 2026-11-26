@@ -1,10 +1,12 @@
 import Image from '@tiptap/extension-image'
 import { TaskItem, TaskList } from '@tiptap/extension-list'
+import { TableKit } from '@tiptap/extension-table'
 import { Placeholder } from '@tiptap/extensions'
 import { Markdown } from '@tiptap/markdown'
 import StarterKit from '@tiptap/starter-kit'
 import type { EditorView } from '@tiptap/pm/view'
 import { resolveImageSrc, saveImage } from '../lib/attachments'
+import { SlashCommand } from './slash'
 
 const CoveImage = Image.extend({
   addNodeView() {
@@ -35,7 +37,9 @@ export function buildExtensions({ openLinksOnClick }: { openLinksOnClick: boolea
     TaskList,
     TaskItem.configure({ nested: true }),
     CoveImage,
-    Placeholder.configure({ placeholder: 'Start writing…' }),
+    TableKit.configure({ table: { resizable: false } }),
+    SlashCommand,
+    Placeholder.configure({ placeholder: 'Start writing, or type / for blocks…' }),
     Markdown,
   ]
 }
