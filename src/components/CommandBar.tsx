@@ -7,6 +7,7 @@ import {
   FileText,
   Folder as FolderIcon,
   FolderPlus,
+  FolderUp,
   Inbox,
   Moon,
   PenSquare,
@@ -14,6 +15,7 @@ import {
   RefreshCw,
   Sun,
   Trash2,
+  Upload,
   type LucideIcon,
 } from 'lucide-react'
 import MiniSearch from 'minisearch'
@@ -21,6 +23,7 @@ import { useMemo, useState, type ReactNode } from 'react'
 import { createFolder, moveNotes } from '../actions'
 import type { Note } from '../db'
 import { exportAllAsZip } from '../lib/export'
+import { pickAndImport } from '../lib/import'
 import { hasOpenTodos, modKey, stripMarkdown } from '../lib/text'
 import { folderPathNames, useStore, type View } from '../store'
 import { loadConfig } from '../sync/config'
@@ -113,6 +116,25 @@ function Palette({ mode }: { mode: 'search' | 'move' }) {
   }, [q, folderEntries, mode])
 
   const goto = (view: View) => () => s.setView(view)
+
+  const runImport = async (folder: boolean) => {
+    try {
+      const result = await pickAndImport({ folder })
+      if (!result) return
+      if (!result.notes) {
+        alert('No Markdown or text notes were found in what you picked.')
+        return
+      }
+      const [top] = result.topFolderIds
+      if (result.topFolderIds.size === 1) s.setView(top ? { kind: 'folder', id: top } : { kind: 'inbox' })
+      const parts = [`${result.notes} ${result.notes === 1 ? 'note' : 'notes'}`]
+      if (result.folders) parts.push(`${result.folders} ${result.folders === 1 ? 'folder' : 'folders'}`)
+      if (result.images) parts.push(`${result.images} ${result.images === 1 ? 'image' : 'images'}`)
+      alert(`Imported ${parts.join(', ')}.`)
+    } catch (err) {
+      alert(`Import failed: ${err instanceof Error ? err.message : String(err)}`)
+    }
+  }
   const actions: Action[] = [
     { id: 'new-note', label: 'New note', icon: PenSquare, hint: 'N', run: s.newNote },
     {
@@ -133,6 +155,8 @@ function Palette({ mode }: { mode: 'search' | 'move' }) {
       run: s.toggleTheme,
     },
     { id: 'export', label: 'Export all notes as Markdown (.zip)', icon: Download, run: exportAllAsZip },
+    { id: 'import', label: 'Import notes (Markdown files or .zip)', icon: Upload, run: () => runImport(false) },
+    ...(s.isMobile ? [] : [{ id: 'import-folder', label: 'Import a folder of Markdown notes', icon: FolderUp, run: () => runImport(true) }]),
     ...(loadConfig() ? [{ id: 'sync-now', label: 'Sync now', icon: RefreshCw, run: () => sync.syncNow() }] : []),
     { id: 'sync', label: 'Sync settings', icon: Cloud, run: () => s.setSyncPanelOpen(true) },
   ]

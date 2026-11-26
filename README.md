@@ -8,8 +8,11 @@ Offline-first notes, organized in folders. A web app you install from the browse
 - Smart folders: **Recent** (edited in the last 7 days) and **Has to-dos** (open checklist items)
 - **Archive** to hide notes without deleting them; **Delete** sends notes to Recently Deleted for 30 days
 - Editor that formats as you type (`#` headings, `-` lists, `[ ]` checklists), images, links
+- Type `/` in a note for headings, lists, quotes, code blocks, dividers, tables and images
+- Manual sort: set a folder to **Manual** and drag notes into your own order
 - `Ctrl+K` command bar: typo-tolerant search, filter chips, jump to folders, run actions
 - Notes are stored as Markdown; export everything as a `.zip` of `.md` files at any time
+- Import Markdown files, a `.zip` (such as an Obsidian vault or a Cove export) or a whole folder from the command bar
 - Works fully offline once loaded; dark and light themes
 
 ## Keyboard shortcuts
@@ -23,6 +26,7 @@ Offline-first notes, organized in folders. A web app you install from the browse
 | `E` | Archive or unarchive |
 | `P` | Pin or unpin |
 | `M` | Move to folder |
+| `Alt+↑` / `Alt+↓` | Move a note up or down (folders sorted manually) |
 | `Delete` | Move to Recently Deleted |
 
 Right-click notes and folders for more options. `Ctrl`/`Shift`-click selects multiple notes.
