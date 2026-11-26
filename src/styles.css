@@ -165,6 +165,20 @@ kbd {
   grid-template-columns: var(--sidebar-w) var(--list-w) minmax(0, 1fr);
   overflow: hidden;
 }
+.app[data-split] {
+  grid-template-columns: var(--sidebar-w) var(--list-w) minmax(0, 1fr) minmax(0, 1fr);
+}
+@media (max-width: 1440px) {
+  .app[data-split] {
+    grid-template-columns: var(--list-w) minmax(0, 1fr) minmax(0, 1fr);
+  }
+  .app[data-split] > .sidebar {
+    display: none;
+  }
+}
+.side-pane {
+  border-left: 1px solid var(--line);
+}
 
 .pane-header {
   height: 56px;
@@ -582,6 +596,9 @@ kbd {
   bottom: 0;
   width: 2px;
   background: var(--accent);
+}
+.note-row.in-side-pane {
+  box-shadow: inset -2px 0 0 var(--accent-line);
 }
 .note-row.drop-before::after,
 .note-row.drop-after::after {

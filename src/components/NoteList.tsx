@@ -27,6 +27,10 @@ export function NoteList() {
   }, [selection])
 
   const onRowClick = (e: MouseEvent, note: Note) => {
+    if (e.altKey && !isMobile && note.status !== 'trashed') {
+      s.openSideBySide(note.id)
+      return
+    }
     if (e.metaKey || e.ctrlKey) {
       const next = selection.includes(note.id) ? selection.filter((id) => id !== note.id) : [...selection, note.id]
       s.select(next, note.id)
@@ -140,6 +144,7 @@ export function NoteList() {
             className={
               'note-row' +
               (selection.includes(note.id) ? ' selected' : '') +
+              (s.sideNote?.id === note.id ? ' in-side-pane' : '') +
               (dropAt?.id === note.id ? (dropAt.after ? ' drop-after' : ' drop-before') : '')
             }
             draggable

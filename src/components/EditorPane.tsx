@@ -1,4 +1,4 @@
-import { Archive, ArchiveRestore, ChevronLeft, Ellipsis, FolderInput, Pin, RotateCcw, Trash2 } from 'lucide-react'
+import { Archive, ArchiveRestore, ArrowLeftRight, ChevronLeft, Ellipsis, FolderInput, Pin, RotateCcw, Trash2, X } from 'lucide-react'
 import { NoteEditor } from '../editor/NoteEditor'
 import { modKey } from '../lib/text'
 import { useStore, viewLabel } from '../store'
@@ -105,6 +105,38 @@ export function EditorPane() {
       <NoteEditor key={note.id} note={note} />
       <Hints />
     </main>
+  )
+}
+
+export function SidePane() {
+  const s = useStore()
+  const note = s.sideNote
+  if (!note) return null
+  const sameAsMain = s.activeNote?.id === note.id
+
+  return (
+    <aside className="editor-pane side-pane" aria-label="Side-by-side note">
+      <header className="pane-header editor-header">
+        <div className="header-spacer" />
+        <div className="header-actions">
+          {!sameAsMain && (
+            <button className="icon-btn" title="Swap notes" onClick={s.swapPanes}>
+              <ArrowLeftRight size={15} />
+            </button>
+          )}
+          <button className="icon-btn" title="Close side pane" onClick={s.closeSidePane}>
+            <X size={15} />
+          </button>
+        </div>
+      </header>
+      {sameAsMain ? (
+        <div className="editor-empty">
+          <p className="mono">this note is open on the left</p>
+        </div>
+      ) : (
+        <NoteEditor key={note.id} note={note} />
+      )}
+    </aside>
   )
 }
 

@@ -1,5 +1,5 @@
 import { useLiveQuery } from 'dexie-react-hooks'
-import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { createNote, runStartupTasks } from './actions'
 import { db, type Folder, type Note, type SortMode } from './db'
 import { hasOpenTodos } from './lib/text'
@@ -33,6 +33,11 @@ interface Store {
   anchorId: string | null
   select: (ids: string[], anchorId?: string | null) => void
   activeNote: Note | null
+  /** The note shown in the second editor pane (desktop only). */
+  sideNote: Note | null
+  openSideBySide: (id: string) => void
+  closeSidePane: () => void
+  swapPanes: () => void
   /** Selects the note that should follow once `ids` leave the current list. */
   advancePast: (ids: string[]) => void
   mobileScreen: MobileScreen
@@ -101,10 +106,40 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     return (notes ?? []).find((n) => n.id === selection[0]) ?? null
   }, [selection, notes])
 
+  const lastOpened = useRef<string[]>([])
+  // Menus capture callbacks before a right-click's own selection change renders, so read the latest from here.
+  const currentSelection = useRef<string[]>([])
   const select = useCallback((ids: string[], anchor: string | null = ids[ids.length - 1] ?? null) => {
     setSelection(ids)
     setAnchorId(anchor)
+    currentSelection.current = ids
+    if (ids.length === 1) lastOpened.current = [ids[0], ...lastOpened.current.filter((id) => id !== ids[0])].slice(0, 5)
   }, [])
+
+  const [sideNoteId, setSideNoteId] = useState<string | null>(null)
+  const sideNote = useMemo(
+    () => (isMobile || !sideNoteId ? null : (notes ?? []).find((n) => n.id === sideNoteId && n.status !== 'trashed') ?? null),
+    [isMobile, sideNoteId, notes],
+  )
+
+  const openSideBySide = useCallback(
+    (id: string) => {
+      setSideNoteId(id)
+      const current = currentSelection.current
+      if (current.length === 1 && current[0] === id) {
+        const previous = lastOpened.current.find((other) => other !== id && notes?.some((n) => n.id === other))
+        select(previous ? [previous] : [])
+      }
+    },
+    [notes, select],
+  )
+
+  const swapPanes = useCallback(() => {
+    if (!sideNoteId) return
+    const main = selection.length === 1 ? selection[0] : null
+    select([sideNoteId])
+    setSideNoteId(main)
+  }, [sideNoteId, selection, select])
 
   const setView = useCallback(
     (next: View) => {
@@ -161,6 +196,10 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     anchorId,
     select,
     activeNote,
+    sideNote,
+    openSideBySide,
+    closeSidePane: () => setSideNoteId(null),
+    swapPanes,
     advancePast,
     mobileScreen,
     setMobileScreen,

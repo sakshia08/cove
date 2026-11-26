@@ -1,5 +1,5 @@
 import { CommandBar } from './components/CommandBar'
-import { EditorPane } from './components/EditorPane'
+import { EditorPane, SidePane } from './components/EditorPane'
 import { Logo } from './components/Logo'
 import { MenuProvider } from './components/Menu'
 import { NoteList } from './components/NoteList'
@@ -35,10 +35,11 @@ function Workspace() {
   const s = useStore()
   useShortcuts()
   return (
-    <div className="app" data-screen={s.mobileScreen}>
+    <div className="app" data-screen={s.mobileScreen} data-split={s.sideNote ? '' : undefined}>
       <Sidebar />
       <NoteList />
       <EditorPane />
+      <SidePane />
       <CommandBar />
       <SyncPanel />
       <SetupHandoff />

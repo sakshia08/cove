@@ -10,6 +10,7 @@ Offline-first notes, organized in folders. A web app you install from the browse
 - Editor that formats as you type (`#` headings, `-` lists, `[ ]` checklists), images, links
 - Type `/` in a note for headings, lists, quotes, code blocks, dividers, tables and images
 - Manual sort: set a folder to **Manual** and drag notes into your own order
+- Desktop: `Alt`-click a note (or right-click → **Open side by side**) to edit two notes at once
 - `Ctrl+K` command bar: typo-tolerant search, filter chips, jump to folders, run actions
 - Notes are stored as Markdown; export everything as a `.zip` of `.md` files at any time
 - Import Markdown files, a `.zip` (such as an Obsidian vault or a Cove export) or a whole folder from the command bar

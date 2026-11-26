@@ -1,4 +1,4 @@
-import { ArchiveRestore, Archive, ArrowDown, ArrowUp, FolderInput, Pin, PinOff, RotateCcw, Trash2 } from 'lucide-react'
+import { ArchiveRestore, Archive, ArrowDown, ArrowUp, Columns2, FolderInput, Pin, PinOff, RotateCcw, Trash2 } from 'lucide-react'
 import {
   archiveNotes,
   deleteNotesForever,
@@ -81,6 +81,9 @@ export function useNoteCommands() {
         ...(archived
           ? []
           : [{ label: pinned ? 'Unpin' : 'Pin', icon: pinned ? PinOff : Pin, hint: 'P', onSelect: () => commands.togglePin(ids) }]),
+        ...(!s.isMobile && ids.length === 1 && s.sideNote?.id !== ids[0]
+          ? [{ label: 'Open side by side', icon: Columns2, hint: 'alt-click', onSelect: () => s.openSideBySide(ids[0]) }]
+          : []),
         ...(canReorder && !archived
           ? [
               { label: 'Move up', icon: ArrowUp, hint: isMac ? '⌥↑' : 'alt ↑', onSelect: () => commands.shift(ids, -1) },
